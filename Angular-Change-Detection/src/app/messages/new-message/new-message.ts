@@ -1,13 +1,16 @@
-import { Component, output, signal } from '@angular/core';
+import { Component, output, signal, ChangeDetectionStrategy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MessagesService } from '../messages.service';
 
 @Component({
   selector: 'app-new-message',
   imports: [FormsModule],
   templateUrl: './new-message.html',
   styleUrl: './new-message.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class NewMessage {
+  private messageService = inject(MessagesService);
   add = output<string>();
   enteredText = signal('');
 
@@ -17,7 +20,7 @@ export class NewMessage {
   }
 
   onSubmit() {
-    this.add.emit(this.enteredText());
+    this.messageService.addMessage(this.enteredText());
     this.enteredText.set('');
   }
 }

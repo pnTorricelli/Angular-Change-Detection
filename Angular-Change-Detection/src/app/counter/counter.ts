@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, NgZone, OnInit, signal } from '@angular/core';
 import { InfoMessage } from '../info-message/info-message';
 
 @Component({
@@ -6,8 +6,11 @@ import { InfoMessage } from '../info-message/info-message';
   imports: [InfoMessage],
   templateUrl: './counter.html',
   styleUrl: './counter.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
+
 })
-export class Counter {
+export class Counter implements OnInit {
+  private zone = inject(NgZone);
   count = signal(0);
 
   get debugOutput() {
@@ -15,6 +18,15 @@ export class Counter {
     return 'Counter Component Debug Output';
   }
 
+  ngOnInit() {
+    setTimeout(() => {
+      this.count.set(0);
+    }, 4000)
+
+    this.zone.runOutsideAngular(() => setTimeout(() => { console.log('Time expired!') }, 5000));
+
+
+  }
   onDecrement() {
     this.count.update((prevCount) => prevCount - 1);
   }
